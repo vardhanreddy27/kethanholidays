@@ -3,6 +3,9 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  --brand-primary: #2b3892; /* primary blue */
+  --brand-accent: #f08718;  /* highlight orange */
+  --muted: #6b7280;
 }
 
 @theme inline {
