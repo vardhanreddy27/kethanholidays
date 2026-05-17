@@ -33,7 +33,7 @@ export default function Navbar() {
 
         {/* LEFT LOGO */}
         <div className="flex items-center h-full">
-          <Link href="/" className="relative block w-36 md:w-44 h-19 md:h-14">
+          <Link href="/" className="relative block w-36 md:w-44 h-19 md:h-20">
             <Image
               src="/logo.jpeg"
               alt="Logo"
