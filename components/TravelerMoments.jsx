@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 
 const moments = [
   {
@@ -58,11 +59,15 @@ export default function TravelerMoments() {
 
             {/* USER */}
             <div className="absolute top-3 left-3 flex items-center gap-2 z-10 bg-black/40 px-2 py-1 rounded-full">
-              <img
-                src={m.avatar}
-                alt={m.user}
-                className="w-7 h-7 rounded-full border border-white"
-              />
+              <div className="relative w-7 h-7 rounded-full border border-white overflow-hidden">
+                <Image
+                  src={m.avatar}
+                  alt={m.user}
+                  fill
+                  className="object-cover"
+                  unoptimized
+                />
+              </div>
               <span className="text-white text-xs font-semibold">
                 {m.user}
               </span>

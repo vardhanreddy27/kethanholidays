@@ -183,7 +183,7 @@ export default function Experiences() {
             Must-dos in amazing places
           </h2>
           <p className="text-gray-600 mt-3 text-lg">
-            Experiences we think you'll love
+            Experiences we think you&apos;ll love
           </p>
         </div>
 

@@ -1,6 +1,7 @@
 "use client";
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import Image from "next/image";
 
 // 1. Data Array containing all customer details
 const testimonialsData = [
@@ -134,17 +135,21 @@ export default function TestimonialSection() {
             {/* Left Side: Images */}
             <div className="relative h-[300px] lg:h-[500px] flex p-4 gap-2 bg-gray-50">
               <div className="relative flex-1 rounded-2xl overflow-hidden shadow-inner">
-                <img 
+                <Image 
                   src={activeTab.images[0]} 
-                  className="absolute inset-0 w-full h-full object-cover" 
+                  fill
+                  className="object-cover" 
                   alt="Travel view 1"
+                  unoptimized
                 />
               </div>
               <div className="relative flex-1 rounded-2xl overflow-hidden shadow-inner">
-                <img 
+                <Image 
                   src={activeTab.images[1]} 
-                  className="absolute inset-0 w-full h-full object-cover" 
+                  fill
+                  className="object-cover" 
                   alt="Travel view 2"
+                  unoptimized
                 />
               </div>
               {/* Back Arrow Button */}

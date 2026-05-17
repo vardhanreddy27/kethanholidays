@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import gsap from "gsap";
+import Image from "next/image";
 
 const baseCards = [
   { title: "THAILAND", subtitle: "Land of Smiles", image: "https://internationalliving.com/_next/image/?url=https%3A%2F%2Fimages.ctfassets.net%2Fwv75stsetqy3%2FDaKdXY2tkQGWeVQiCbSx7%2Fac01166282697e4e0cafb99180d35cd1%2FThailand_Featured.jpg%3Fq%3D60%26fit%3Dfill%26fm%3Dwebp&w=3840&q=60" },
@@ -17,17 +18,17 @@ const baseCards = [
   { title: "JAPAN", subtitle: "Land of the Rising Sun", image: "https://idsb.tmgrup.com.tr/ly/uploads/images/2025/03/12/372657.jpg" },
 ];
 
-// Triple the cards for seamless scrolling
+// Triple the cards for seamless infinite scrolling
 const cards = [...baseCards, ...baseCards, ...baseCards];
 
 export default function HeroSection() {
   const base = baseCards.length;
   const [current, setCurrent] = useState(base);
   const [isTransitioning, setIsTransitioning] = useState(false);
-  const [translateX, setTranslateX] = useState(0);
   const [bgImage, setBgImage] = useState("/hero/bg.jpg");
-  const [fadeBgImage, setFadeBgImage] = useState(null);
-  const [isFading, setIsFading] = useState(false);
+  const [prevBgImage, setPrevBgImage] = useState(null);
+  const [isCrossFading, setIsCrossFading] = useState(false);
+  const [translateX, setTranslateX] = useState(0);
   const autoPlayRef = useRef(null);
   const cardsWrapperRef = useRef(null);
   const progressBarRef = useRef(null);
@@ -40,11 +41,11 @@ export default function HeroSection() {
   const cardWidth = 224;
   const gap = 24;
 
-  // Change background image based on current card
+  // ---------- Background image handling (GSAP cross‑fade) ----------
   useEffect(() => {
     const currentCard = cards[current];
     let nextBg = "https://vietnamembassydelhi.in/wp-content/uploads/2025/03/DJI_0050-2048x1153.jpg";
-    switch(currentCard.title) {
+    switch (currentCard.title) {
       case "THAILAND":
         nextBg = "https://wallpapershome.com/images/pages/pic_h/452.jpg";
         break;
@@ -69,214 +70,138 @@ export default function HeroSection() {
       case "LAOS":
         nextBg = "https://www.tourismlaos.org/wp-content/uploads/2023/05/26.%E0%BA%99%E0%BB%89%E0%BA%B3%E0%BA%95%E0%BA%BB%E0%BA%81%E0%BA%95%E0%BA%B2%E0%BA%94%E0%BA%84%E0%BA%AD%E0%BA%99%E0%BB%80%E0%BA%9E%E0%BA%B1%E0%BA%87%E0%BB%81%E0%BA%82%E0%BA%A7%E0%BA%87%E0%BA%88%E0%BA%B3%E0%BA%9B%E0%BA%B2%E0%BA%AA%E0%BA%B1%E0%BA%81-scaled.jpg";
         break;
+      default:
+        break;
     }
     if (bgImage !== nextBg) {
-      setFadeBgImage(bgImage);
-      setIsFading(true);
-      setTimeout(() => {
-        setBgImage(nextBg);
-        setIsFading(false);
-      }, 400);
+      setPrevBgImage(bgImage);
+      setBgImage(nextBg);
+      setIsCrossFading(true);
+      const tl = gsap.timeline({ onComplete: () => setIsCrossFading(false) });
+      tl.fromTo(".prev-bg", { opacity: 1 }, { opacity: 0, duration: 0.6, ease: "power2.out" });
+      tl.fromTo(".current-bg", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power2.out" }, "<");
     }
-  }, [current]);
+  }, [current, bgImage]);
 
-  // Calculate translateX to center the active card
+  // ---------- Carousel translate logic ----------
   const calculateTranslateX = useCallback((activeIndex) => {
-    if (typeof window !== 'undefined') {
+    if (typeof window !== "undefined") {
       return -activeIndex * (cardWidth + gap) + (window.innerWidth * 0.55) / 2 - cardWidth / 2;
     }
     return 0;
   }, [cardWidth, gap]);
 
-  // Update position when current changes
   useEffect(() => {
-    // Only update on window resize, not on every render
-    const handleResize = () => {
-      setTranslateX(calculateTranslateX(current));
-    };
-    window.addEventListener('resize', handleResize);
-    // Set initial position
+    const handleResize = () => setTranslateX(calculateTranslateX(current));
+    window.addEventListener("resize", handleResize);
     setTranslateX(calculateTranslateX(current));
-    return () => window.removeEventListener('resize', handleResize);
-    // eslint-disable-next-line
-  }, [current]);
-
-  // Handle window resize
-  useEffect(() => {
-    const handleResize = () => {
-      setTranslateX(calculateTranslateX(current));
-    };
-    
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
+    return () => window.removeEventListener("resize", handleResize);
   }, [current, calculateTranslateX]);
-
-  // Split text into characters for animation
-  const splitText = (text) => {
-    return text.split('').map((char, i) => (
-      <span key={i} className="char inline-block" style={{ whiteSpace: char === ' ' ? 'pre' : 'normal' }}>
-        {char === ' ' ? '\u00A0' : char}
+  // ---------- Text animation ----------
+  const splitText = (text) =>
+    text.split("").map((char, i) => (
+      <span key={i} className="char inline-block" style={{ whiteSpace: char === " " ? "pre" : "normal" }}>
+        {char === " " ? "\u00A0" : char}
       </span>
     ));
-  };
 
-  // Split words with proper spacing
-  const splitWords = (text) => {
-    return text.split(' ').map((word, i, arr) => (
-      <span 
-        key={i} 
-        className="word inline-block" 
-        style={{ marginRight: i < arr.length - 1 ? '0.3em' : '0' }}
-      >
+  const splitWords = (text) =>
+    text.split(" ").map((word, i, arr) => (
+      <span key={i} className="word inline-block" style={{ marginRight: i < arr.length - 1 ? "0.3em" : "0" }}>
         {word}
       </span>
     ));
-  };
 
-  // GSAP Animation for text content and button (bottom-up)
   useEffect(() => {
     const tl = gsap.timeline();
-
-    // Animate subtitle - letters from bottom
     if (subtitleRef.current) {
-      const subtitleChars = subtitleRef.current.querySelectorAll('.char');
-      tl.fromTo(subtitleChars, 
-        { opacity: 0, y: 30 },
-        { opacity: 1, y: 0, duration: 0.4, stagger: 0.02, ease: "power3.out" }
-      );
+      tl.fromTo(subtitleRef.current.querySelectorAll('.char'), { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4, stagger: 0.02, ease: "power3.out" });
     }
-
-    // Animate title - letters from bottom
     if (titleRef.current) {
-      const titleChars = titleRef.current.querySelectorAll('.char');
-      tl.fromTo(titleChars, 
-        { opacity: 0, y: 40 },
-        { opacity: 1, y: 0, duration: 0.5, stagger: 0.03, ease: "power3.out" },
-        "-=0.2"
-      );
+      tl.fromTo(titleRef.current.querySelectorAll('.char'), { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.03, ease: "power3.out" }, "-=0.2");
     }
-
-    // Animate description - words from bottom
     if (descRef.current) {
-      const descWords = descRef.current.querySelectorAll('.word');
-      tl.fromTo(descWords, 
-        { opacity: 0, y: 20 },
-        { opacity: 1, y: 0, duration: 0.5, stagger: 0.05, ease: "power3.out" },
-        "-=0.3"
-      );
+      tl.fromTo(descRef.current.querySelectorAll('.word'), { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.05, ease: "power3.out" }, "-=0.3");
     }
-
-    // Animate button - bottom up like text
     if (buttonRef.current) {
-      tl.fromTo(buttonRef.current,
-        { opacity: 0, y: 40 },
-        { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" },
-        "-=0.3"
-      );
+      tl.fromTo(buttonRef.current, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, "-=0.3");
     }
-
-    // Animate active card
     const activeCard = cardsRef.current[current];
     if (activeCard) {
-      gsap.fromTo(activeCard, 
-        { scale: 0.95, opacity: 0.7 },
-        { scale: 1, opacity: 1, duration: 0.6, ease: "power3.out" }
-      );
+      gsap.fromTo(activeCard, { scale: 0.95, opacity: 0.7 }, { scale: 1, opacity: 1, duration: 0.6, ease: "power3.out" });
     }
-
     return () => tl.kill();
   }, [current]);
 
+  // ---------- Navigation ----------
   const goToNext = useCallback(() => {
     if (isTransitioning) return;
     setIsTransitioning(true);
-    
     setCurrent((prev) => {
       const next = prev + 1;
       if (next >= base * 2) {
-        setTimeout(() => {
-          setIsTransitioning(false);
-          setCurrent(base);
-        }, 500);
+        setTimeout(() => { setIsTransitioning(false); setCurrent(base); }, 500);
       }
       return next;
     });
-    
-    setTimeout(() => {
-      setIsTransitioning(false);
-    }, 500);
+    setTimeout(() => setIsTransitioning(false), 500);
   }, [isTransitioning, base]);
 
   const goToPrev = useCallback(() => {
     if (isTransitioning) return;
     setIsTransitioning(true);
-    
     setCurrent((prev) => {
       const next = prev - 1;
       if (next < base) {
-        setTimeout(() => {
-          setIsTransitioning(false);
-          setCurrent(base * 2 - 1);
-        }, 500);
+        setTimeout(() => { setIsTransitioning(false); setCurrent(base * 2 - 1); }, 500);
       }
       return next;
     });
-    
-    setTimeout(() => {
-      setIsTransitioning(false);
-    }, 500);
+    setTimeout(() => setIsTransitioning(false), 500);
   }, [isTransitioning, base]);
 
-  // Auto-play functionality
+  // ---------- Autoplay ----------
   useEffect(() => {
-    autoPlayRef.current = setInterval(() => {
-      goToNext();
-    }, 4000);
-
-    return () => {
-      if (autoPlayRef.current) {
-        clearInterval(autoPlayRef.current);
-      }
-    };
+    autoPlayRef.current = setInterval(goToNext, 4000);
+    return () => clearInterval(autoPlayRef.current);
   }, [goToNext]);
 
   const descriptionText = `Explore our premium holidays and tours in ${cards[current].title}. Discover the best experiences in ${cards[current].title} and beyond.`;
 
   return (
-    <section className="relative w-full h-[90vh] flex items-center bg-cover bg-center overflow-hidden">
-      {/* Background fade transition */}
-      {isFading && fadeBgImage && (
-        <div
-          className="absolute inset-0 z-0 bg-cover bg-center transition-opacity duration-400"
-          style={{
-            backgroundImage: `url('${fadeBgImage}')`,
-            opacity: 1,
-            transition: 'opacity 0.4s',
-            pointerEvents: 'none',
-          }}
-        />
+    <section className="relative w-full h-[90vh] flex flex-col md:flex-row items-center bg-cover bg-center overflow-hidden">
+      {/* Background layers */}
+      {prevBgImage && (
+        <div className="absolute inset-0 z-0 prev-bg">
+          <Image
+            src={prevBgImage}
+            alt="Previous background"
+            fill
+            className="object-cover"
+            priority
+            unoptimized
+          />
+        </div>
       )}
-      <div
-        className="absolute inset-0 z-0 bg-cover bg-center transition-opacity duration-400"
-        style={{
-          backgroundImage: `url('${bgImage}')`,
-          opacity: isFading ? 0 : 1,
-          transition: 'opacity 0.4s',
-          pointerEvents: 'none',
-        }}
-      />
-      {/* Overlay */}
+      <div className="absolute inset-0 z-0 current-bg">
+        <Image
+          src={bgImage}
+          alt="Current background"
+          fill
+          className="object-cover"
+          priority
+          unoptimized
+        />
+      </div>
       <div className="absolute inset-0 bg-black/40 z-10" />
 
-      {/* Left Content with GSAP animations */}
-      <div className="relative z-20 flex flex-col justify-center pl-24 text-white max-w-130 h-full w-[44%]">
+      {/* Left content */}
+      <div className="relative z-20 flex flex-col justify-center p-4 md:p-12 text-white w-full md:w-2/5">
         <div ref={subtitleRef} className="text-2xl font-light mb-2 tracking-wide flex items-center gap-2">
           <span className="inline-block w-8 h-1 bg-white rounded-full mr-2" />
-          <span className="overflow-hidden">
-            {splitText(cards[current].subtitle)}
-          </span>
+          <span className="overflow-hidden">{splitText(cards[current].subtitle)}</span>
         </div>
-        <h1 ref={titleRef} className="text-7xl font-extrabold leading-[1.1] mb-4 tracking-tight overflow-hidden">
+        <h1 ref={titleRef} className="text-5xl md:text-7xl font-extrabold leading-[1.1] mb-4 tracking-tight overflow-hidden">
           {splitText(cards[current].title)}
         </h1>
         <p ref={descRef} className="mb-8 text-lg font-light max-w-md overflow-hidden">
@@ -292,17 +217,10 @@ export default function HeroSection() {
         </div>
       </div>
 
-      {/* Cards Carousel */}
-      <div className="relative z-20 flex-1 flex items-end justify-center h-full pb-24 w-[55%]">
+      {/* Carousel */}
+      <div className="relative z-20 flex-1 flex items-end justify-center h-full pb-6 w-full md:w-3/5">
         <div className="relative w-full overflow-hidden">
-          <div 
-            ref={cardsWrapperRef}
-            className="flex gap-6 items-end"
-            style={{
-              transform: `translateX(${translateX}px)`,
-              transition: isTransitioning ? 'transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94)' : 'none',
-            }}
-          >
+          <div ref={cardsWrapperRef} className="flex gap-6 items-end" style={{ transform: `translateX(${translateX}px)`, transition: isTransitioning ? "transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94)" : "none" }}>
             {cards.map((card, idx) => {
               const isActive = idx === current;
               return (
@@ -311,23 +229,22 @@ export default function HeroSection() {
                   ref={el => (cardsRef.current[idx] = el)}
                   className="relative overflow-hidden shrink-0"
                   style={{
-                    width: isActive ? '235px' : '224px',
-                    height: isActive ? '286px' : '272px',
-                    borderRadius: '24px',
+                    width: isActive ? "235px" : "224px",
+                    height: isActive ? "286px" : "272px",
+                    borderRadius: "24px",
                     opacity: isActive ? 1 : 0.7,
                     zIndex: isActive ? 10 : 1,
-                    transition: 'width 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94), height 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94)',
+                    transition: "width 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94), height 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94)"
                   }}
                 >
-                  <img 
-                    src={card.image} 
-                    alt={card.title} 
-                    className="w-full h-full object-cover"
-                    style={{ borderRadius: '24px' }}
-                    loading="lazy"
+                  <Image
+                    src={card.image}
+                    alt={card.title}
+                    fill
+                    className="object-cover"
+                    unoptimized
                   />
-                  <div className="absolute bottom-0 left-0 right-0 bg-linear-to-t from-black/80 to-transparent p-4"
-                       style={{ borderRadius: '0 0 24px 24px' }}>
+                  <div className="absolute bottom-0 left-0 right-0 bg-linear-to-t from-black/80 to-transparent p-4 z-10" style={{ borderRadius: "0 0 24px 24px" }}>
                     <div className="text-xs text-white/80 mb-1 text-center font-medium">{card.subtitle}</div>
                     <div className="font-bold text-base text-white text-center tracking-wide">{card.title}</div>
                   </div>
@@ -338,30 +255,18 @@ export default function HeroSection() {
         </div>
       </div>
 
-      {/* Progress Bar & Navigation */}
-      <div className="absolute bottom-10 left-1/2 transform -translate-x-1/2 flex items-center gap-6 z-30 w-[60%]">
+      {/* Progress & navigation */}
+      <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 flex items-center gap-4 z-30 w-11/12 md:w-[60%]">
         <div className="flex gap-3">
-          <button
-            className="w-10 h-10 rounded-full border border-white/40 bg-white/10 backdrop-blur-sm flex items-center justify-center hover:bg-orange-400 hover:border-orange-400 text-white transition-all duration-300"
-            onClick={goToPrev}
-            aria-label="Previous"
-          >
+          <button className="w-10 h-10 rounded-full border border-white/40 bg-white/10 backdrop-blur-sm flex items-center justify-center hover:bg-orange-400 hover:border-orange-400 text-white transition-all duration-300" onClick={goToPrev} aria-label="Previous">
             <ChevronLeft size={20} />
           </button>
-          <button
-            className="w-10 h-10 rounded-full border border-white/40 bg-white/10 backdrop-blur-sm flex items-center justify-center hover:bg-orange-400 hover:border-orange-400 text-white transition-all duration-300"
-            onClick={goToNext}
-            aria-label="Next"
-          >
+          <button className="w-10 h-10 rounded-full border border-white/40 bg-white/10 backdrop-blur-sm flex items-center justify-center hover:bg-orange-400 hover:border-orange-400 text-white transition-all duration-300" onClick={goToNext} aria-label="Next">
             <ChevronRight size={20} />
           </button>
         </div>
         <div className="flex-1 h-1 bg-white/30 rounded-full overflow-hidden backdrop-blur-sm">
-          <div
-            ref={progressBarRef}
-            className="h-full bg-linear-to-r from-orange-400 to-yellow-400 rounded-full transition-all duration-300"
-            style={{ width: `${((current % base) / base) * 100}%` }}
-          />
+          <div ref={progressBarRef} className="h-full bg-linear-to-r from-orange-400 to-yellow-400 rounded-full transition-all duration-300" style={{ width: `${((current % base) / base) * 100}%` }} />
         </div>
         <div className="text-white text-lg font-bold min-w-12.5 text-right">
           <span className="text-orange-400">{String((current % base) + 1).padStart(2, "0")}</span>

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Image from "next/image";
 
 const countryDeals = [
   "Top Deals",
@@ -113,13 +114,15 @@ export default function CountryDeals() {
             className="bg-white rounded-2xl shadow hover:shadow-lg transition overflow-hidden"
           >
             {/* IMAGE */}
-            <div className="relative">
-              <img
+            <div className="relative w-full h-[180px]">
+              <Image
                 src={deal.image}
                 alt={deal.title}
-                className="w-full h-[180px] object-cover"
+                fill
+                className="object-cover"
+                unoptimized
               />
-              <span className="absolute top-3 left-3 bg-orange-500 text-white text-xs font-bold px-3 py-1 rounded-full">
+              <span className="absolute top-3 left-3 bg-orange-500 text-white text-xs font-bold px-3 py-1 rounded-full z-10">
                 {deal.discount}
               </span>
             </div>
