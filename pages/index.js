@@ -7,6 +7,7 @@ import PopularTours from '@/components/PopularTours'
 import Experiences from '@/components/Experiences'
 import MegaSaleComponent from '@/components/MegaSaleComponent'
 import CountryDeals from '@/components/CountryDeals'
+import SingaporeItinerary from '@/components/SingaporeItinerary'
 import TravelerMoments from '@/components/TravelerMoments'
 import TestimonialSection from '@/components/TestimonialSection'
 import ContactSection from '@/components/ContactSection'
@@ -23,6 +24,7 @@ function index() {
       <Experiences />
       <MegaSaleComponent />
       <CountryDeals />
+      <SingaporeItinerary />
       <TravelerMoments />
       <TestimonialSection />
       <ContactSection />

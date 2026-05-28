@@ -38,7 +38,8 @@ const ContactSection = () => {
                   Office
                 </h4>
                 <p className="text-sm mt-1 text-gray-200">
-                  Hyderabad, Telangana <br /> India
+                  Flat 512, Sudhakar&apos;s Lake View Apartment <br />
+                  Meerpet, Hyderabad, Telangana 500097
                 </p>
               </div>
             </div>
@@ -73,6 +74,7 @@ const ContactSection = () => {
                 <a
                   href="https://wa.me/917013503015"
                   target="_blank"
+                  rel="noopener noreferrer"
                   className="text-sm mt-1 text-gray-200 hover:text-green-400"
                 >
                   +91 70135 03015
@@ -93,6 +95,7 @@ const ContactSection = () => {
             <a
               href="https://wa.me/917013503015?text=Hi%20Kethan%20Holidays%2C%20I%20need%20travel%20details"
               target="_blank"
+              rel="noopener noreferrer"
               className="inline-flex items-center gap-2 bg-green-600 hover:bg-green-700 px-6 py-3 rounded-full text-sm font-semibold transition"
             >
               <MessageCircle className="w-4 h-4" />
@@ -104,10 +107,10 @@ const ContactSection = () => {
         {/* RIGHT SIDE MAP */}
         <div className="h-[400px] md:h-full">
           <iframe
-            src="https://www.google.com/maps?q=Hyderabad&output=embed"
+            src="https://www.google.com/maps?q=Flat%20512%20Sudhakar%27s%20Lake%20View%20Apartment%20Meerpet%20Hyderabad%20500097&output=embed"
             className="w-full h-full border-0"
             loading="lazy"
-            title="Hyderabad Location"
+            title="Kethan Holidays Location"
           ></iframe>
         </div>
 

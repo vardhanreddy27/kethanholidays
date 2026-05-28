@@ -98,7 +98,7 @@ const Footer = () => {
 
               <div className="flex items-center gap-2">
                 <FaMapMarkerAlt className="text-green-600" />
-                <span>Hyderabad, Telangana</span>
+                <span>Flat 512, Sudhakar&apos;s Lake View Apartment, Meerpet, Hyderabad 500097</span>
               </div>
 
               <a
@@ -112,6 +112,7 @@ const Footer = () => {
               <a
                 href="https://wa.me/917013503015"
                 target="_blank"
+                rel="noopener noreferrer"
                 className="flex items-center gap-2 hover:text-green-600"
               >
                 <FaPhoneAlt className="text-green-600" />
@@ -123,6 +124,7 @@ const Footer = () => {
             <a
               href="https://wa.me/917013503015?text=Hi%20Kethan%20Holidays%2C%20I%20need%20details"
               target="_blank"
+              rel="noopener noreferrer"
               className="inline-block mt-5 bg-green-600 hover:bg-green-700 text-white px-5 py-2 rounded-full text-sm font-semibold shadow-md hover:shadow-lg transition"
             >
               Chat on WhatsApp

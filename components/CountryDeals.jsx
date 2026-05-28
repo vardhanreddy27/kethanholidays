@@ -63,8 +63,8 @@ const deals = [
   },
   {
     title: "Singapore & Sentosa Island Fun Pack",
-    subtitle: "Singapore Family Package",
-    duration: "5 days",
+    subtitle: "3 Nights / 4 Days Singapore Package",
+    duration: "4 days",
     rating: 4.9,
     reviews: 520,
     oldPrice: 44999,
